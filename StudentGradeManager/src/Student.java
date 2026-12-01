@@ -3,7 +3,7 @@ import java.util.Collections;
 import java.util.List;
 
 /** A student and the grades recorded for them. */
-public class Student extends Person {
+public class Student extends Person implements Gradable {
     private final List<Grade> grades = new ArrayList<>();
 
     public Student(String id, String name) {
@@ -27,4 +27,8 @@ public class Student extends Person {
         }
         return totalUnits == 0 ? 0 : total / totalUnits;
     }
+
+    /** Same unit-weighted average the transcript shows, or 0.0 if there are no grades. */
+    @Override
+    public double calculateGPA() { return getWeightedAverage(); }
 }
