@@ -3,18 +3,16 @@ import java.util.Collections;
 import java.util.List;
 
 /** A student and the grades recorded for them. */
-public class Student {
-    private final String id;
-    private final String name;
+public class Student extends Person {
     private final List<Grade> grades = new ArrayList<>();
 
     public Student(String id, String name) {
-        this.id = id;
-        this.name = name;
+        super(id, name);
     }
 
-    public String getId() { return id; }
-    public String getName() { return name; }
+    @Override
+    public String getRole() { return "Student"; }
+
     public List<Grade> getGrades() { return Collections.unmodifiableList(grades); }
 
     public void addGrade(Grade grade) { grades.add(grade); }
