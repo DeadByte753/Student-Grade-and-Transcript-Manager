@@ -83,16 +83,7 @@ public class Main {
         Student s = findStudent();
         if (s == null) return;
         System.out.println();
-        System.out.println("Transcript for " + s.getName() + " (" + s.getId() + ")");
-        if (s.getGrades().isEmpty()) {
-            System.out.println("No grades recorded yet.");
-            return;
-        }
-        System.out.printf("%-20s %5s %7s%n", "Course", "Units", "Grade");
-        for (Grade g : s.getGrades()) {
-            System.out.printf("%-20s %5d %7.2f%n", g.getCourse(), g.getUnits(), g.getScore());
-        }
-        System.out.printf("Weighted average: %.2f%n", s.getWeightedAverage());
+        s.getTranscript().print();
     }
 
     private void save() {

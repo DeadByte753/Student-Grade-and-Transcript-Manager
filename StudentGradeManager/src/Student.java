@@ -31,4 +31,29 @@ public class Student extends Person implements Gradable {
     /** Same unit-weighted average the transcript shows, or 0.0 if there are no grades. */
     @Override
     public double calculateGPA() { return getWeightedAverage(); }
+
+    /** Returns a transcript view of this student's current grades. */
+    public Transcript getTranscript() { return new Transcript(); }
+
+    /**
+     * A printable transcript for the enclosing student. It is a non-static
+     * inner class, so each Transcript belongs to one Student and reads that
+     * student's private {@code grades} list directly through {@code Student.this}.
+     */
+    public class Transcript {
+        /** Prints every grade with its letter grade, then the GPA. */
+        public void print() {
+            System.out.println("Transcript for " + getName() + " (" + getId() + ")");
+            if (grades.isEmpty()) {
+                System.out.println("No grades recorded yet.");
+                return;
+            }
+            System.out.printf("%-20s %5s %7s %6s%n", "Course", "Units", "Grade", "Letter");
+            for (Grade g : Student.this.grades) {
+                System.out.printf("%-20s %5d %7.2f %6s%n",
+                        g.getCourse(), g.getUnits(), g.getScore(), LetterGrade.fromScore(g.getScore()));
+            }
+            System.out.printf("GPA: %.2f%n", calculateGPA());
+        }
+    }
 }
