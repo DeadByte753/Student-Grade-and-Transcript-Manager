@@ -15,6 +15,8 @@ import java.util.Scanner;
 public class Main {
     private static final String DEFAULT_FILE = "students.csv";
     private static final String SEP = ",";
+    private static final String UNNAMED_COURSE = "Unnamed course";
+    private static final int DEFAULT_UNITS = 1;
 
     private final Map<String, Student> students = new LinkedHashMap<>();
     private final Scanner in = new Scanner(System.in);
@@ -35,8 +37,8 @@ public class Main {
                 case "1": addStudent(); break;
                 case "2": addGrade(); break;
                 case "3": showTranscript(); break;
-                case "4": save(); break;
-                case "5": load(); break;
+                case "4": saveToChosenFile(); break;
+                case "5": loadFromChosenFile(); break;
                 case "6": running = false; break;
                 default: System.out.println("Invalid option. Enter a number from 1 to 6.");
             }
@@ -75,7 +77,7 @@ public class Main {
         if (course == null) return;
         Integer units = promptInt("Units: ", 1, 30);
         if (units == null) return;
-        Double score = promptDouble("Grade (0-100): ", 0, 100);
+        Double score = promptDouble("Grade (0-100): ", Grade.MIN_SCORE, Grade.MAX_SCORE);
         if (score == null) return;
         s.addGrade(new Grade(course, units, score));
         System.out.println("Added " + course + " for " + s.getName() + ".");
@@ -88,16 +90,31 @@ public class Main {
         s.getTranscript().print();
     }
 
-    private void save() {
+    private void saveToChosenFile() {
         String path = promptPath();
         if (path == null) return;
         saveToFile(path);
     }
 
-    private void load() {
+    private void loadFromChosenFile() {
         String path = promptPath();
         if (path == null) return;
         loadFromFile(path);
+    }
+
+    /** Parses the score fields (index 2 onward). Returns null if any is not a number from 0 to 100. */
+    private static List<Double> parseScores(String[] fields) {
+        List<Double> scores = new ArrayList<>();
+        for (int i = 2; i < fields.length; i++) {
+            try {
+                double score = Double.parseDouble(fields[i].trim());
+                if (!Grade.isValidScore(score)) return null;
+                scores.add(score);
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
+        return scores;
     }
 
     /** Writes one comma-separated line per student: id,name,score,score,... */
@@ -147,24 +164,14 @@ public class Main {
                     System.out.println("Skipping line " + lineNo + ": duplicate ID " + id + ".");
                     continue;
                 }
-                List<Double> scores = new ArrayList<>();
-                boolean valid = true;
-                for (int i = 2; i < p.length && valid; i++) {
-                    try {
-                        double score = Double.parseDouble(p[i].trim());
-                        if (Double.isNaN(score) || score < 0 || score > 100) valid = false;
-                        else scores.add(score);
-                    } catch (NumberFormatException e) {
-                        valid = false;
-                    }
-                }
-                if (!valid) {
+                List<Double> scores = parseScores(p);
+                if (scores == null) {
                     System.out.println("Skipping malformed line " + lineNo + ": " + line);
                     continue;
                 }
                 Student s = new Student(id, name);
                 for (double score : scores) {
-                    s.addGrade(new Grade("Unnamed course", 1, score));
+                    s.addGrade(new Grade(UNNAMED_COURSE, DEFAULT_UNITS, score));
                 }
                 loaded.put(id, s);
             }
