@@ -133,6 +133,23 @@ public class Main {
         System.out.println("Loaded " + students.size() + " student(s).");
     }
 
+    /** Writes one comma-separated line per student: id,name,score,score,... */
+    public void saveToFile(String path) {
+        try (BufferedWriter w = Files.newBufferedWriter(Paths.get(path), StandardCharsets.UTF_8)) {
+            for (Student s : students.values()) {
+                StringBuilder line = new StringBuilder(s.getId()).append(',').append(s.getName());
+                for (Grade g : s.getGrades()) {
+                    line.append(',').append(g.getScore());
+                }
+                w.write(line.toString());
+                w.newLine();
+            }
+            System.out.println("Saved " + students.size() + " student(s) to " + path);
+        } catch (IOException e) {
+            System.out.println("Could not save to " + path + ": " + e.getMessage());
+        }
+    }
+
     // ---- input helpers ----
 
     private Student findStudent() {
