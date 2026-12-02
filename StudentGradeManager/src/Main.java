@@ -13,8 +13,8 @@ import java.util.Scanner;
 
 /** Console menu for managing students, grades and transcripts. */
 public class Main {
-    private static final Path DATA_FILE = Paths.get("students.txt");
-    private static final String SEP = "|";
+    private static final String DEFAULT_FILE = "students.csv";
+    private static final String SEP = ",";
 
     private final Map<String, Student> students = new LinkedHashMap<>();
     private final Scanner in = new Scanner(System.in);
@@ -89,50 +89,15 @@ public class Main {
     }
 
     private void save() {
-        try (BufferedWriter w = Files.newBufferedWriter(DATA_FILE, StandardCharsets.UTF_8)) {
-            for (Student s : students.values()) {
-                w.write(String.join(SEP, "S", s.getId(), s.getName()));
-                w.newLine();
-                for (Grade g : s.getGrades()) {
-                    w.write(String.join(SEP, "G", s.getId(), g.getCourse(),
-                            String.valueOf(g.getUnits()), String.valueOf(g.getScore())));
-                    w.newLine();
-                }
-            }
-            System.out.println("Saved " + students.size() + " student(s) to " + DATA_FILE.toAbsolutePath());
-        } catch (IOException e) {
-            System.out.println("Could not save: " + e.getMessage());
-        }
+        String path = promptPath();
+        if (path == null) return;
+        saveToFile(path);
     }
 
     private void load() {
-        if (!Files.exists(DATA_FILE)) {
-            System.out.println("No saved data found at " + DATA_FILE.toAbsolutePath());
-            return;
-        }
-        Map<String, Student> loaded = new LinkedHashMap<>();
-        try (BufferedReader r = Files.newBufferedReader(DATA_FILE, StandardCharsets.UTF_8)) {
-            String line;
-            int lineNo = 0;
-            while ((line = r.readLine()) != null) {
-                lineNo++;
-                if (line.trim().isEmpty()) continue;
-                String[] p = line.split("\\|", -1);
-                if (p[0].equals("S") && p.length == 3) {
-                    loaded.put(p[1], new Student(p[1], p[2]));
-                } else if (p[0].equals("G") && p.length == 5 && loaded.containsKey(p[1])) {
-                    loaded.get(p[1]).addGrade(new Grade(p[2], Integer.parseInt(p[3]), Double.parseDouble(p[4])));
-                } else {
-                    System.out.println("Skipping unreadable line " + lineNo + ".");
-                }
-            }
-        } catch (IOException | NumberFormatException e) {
-            System.out.println("Could not load: " + e.getMessage());
-            return;
-        }
-        students.clear();
-        students.putAll(loaded);
-        System.out.println("Loaded " + students.size() + " student(s).");
+        String path = promptPath();
+        if (path == null) return;
+        loadFromFile(path);
     }
 
     /** Writes one comma-separated line per student: id,name,score,score,... */
@@ -213,6 +178,13 @@ public class Main {
     }
 
     // ---- input helpers ----
+
+    /** Asks for a file path, defaulting to students.csv when left blank. */
+    private String promptPath() {
+        String v = prompt("File path (Enter for " + DEFAULT_FILE + "): ");
+        if (v == null) return null;
+        return v.isEmpty() ? DEFAULT_FILE : v;
+    }
 
     private Student findStudent() {
         if (students.isEmpty()) {
