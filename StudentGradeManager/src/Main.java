@@ -5,7 +5,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
@@ -148,6 +150,66 @@ public class Main {
         } catch (IOException e) {
             System.out.println("Could not save to " + path + ": " + e.getMessage());
         }
+    }
+
+    /**
+     * Rebuilds the student list from a file written by saveToFile: id,name,score,score,...
+     * Malformed lines are skipped with a message. A missing file leaves the list unchanged.
+     * The format stores only scores, so each loaded grade gets a placeholder course name
+     * and 1 unit.
+     */
+    public void loadFromFile(String path) {
+        Path file = Paths.get(path);
+        if (!Files.exists(file)) {
+            System.out.println("No file found at " + path + "; nothing loaded.");
+            return;
+        }
+        Map<String, Student> loaded = new LinkedHashMap<>();
+        try (BufferedReader r = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+            String line;
+            int lineNo = 0;
+            while ((line = r.readLine()) != null) {
+                lineNo++;
+                if (line.trim().isEmpty()) continue;
+                String[] p = line.split(",", -1);
+                String id = p[0].trim();
+                String name = p.length >= 2 ? p[1].trim() : "";
+                if (id.isEmpty() || name.isEmpty()) {
+                    System.out.println("Skipping malformed line " + lineNo + ": " + line);
+                    continue;
+                }
+                if (loaded.containsKey(id)) {
+                    System.out.println("Skipping line " + lineNo + ": duplicate ID " + id + ".");
+                    continue;
+                }
+                List<Double> scores = new ArrayList<>();
+                boolean valid = true;
+                for (int i = 2; i < p.length && valid; i++) {
+                    try {
+                        double score = Double.parseDouble(p[i].trim());
+                        if (Double.isNaN(score) || score < 0 || score > 100) valid = false;
+                        else scores.add(score);
+                    } catch (NumberFormatException e) {
+                        valid = false;
+                    }
+                }
+                if (!valid) {
+                    System.out.println("Skipping malformed line " + lineNo + ": " + line);
+                    continue;
+                }
+                Student s = new Student(id, name);
+                for (double score : scores) {
+                    s.addGrade(new Grade("Unnamed course", 1, score));
+                }
+                loaded.put(id, s);
+            }
+        } catch (IOException e) {
+            System.out.println("Could not load from " + path + ": " + e.getMessage());
+            return;
+        }
+        students.clear();
+        students.putAll(loaded);
+        System.out.println("Loaded " + students.size() + " student(s) from " + path + ".");
     }
 
     // ---- input helpers ----
