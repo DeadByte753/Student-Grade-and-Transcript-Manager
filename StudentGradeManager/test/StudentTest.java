@@ -47,7 +47,6 @@ public class StudentTest {
         check("calculateGPA equals getWeightedAverage", s.getWeightedAverage(), s.calculateGPA());
     }
 
-    // ---- grade range validation ----
 
     private static void testScoreRangeAccepted() {
         checkTrue("0 is a valid score", Grade.isValidScore(0));
@@ -61,7 +60,6 @@ public class StudentTest {
         checkTrue("NaN is rejected", !Grade.isValidScore(Double.NaN));
     }
 
-    // ---- letter grade boundaries ----
 
     private static void testLetterGradeBoundaries() {
         checkLetter(100, LetterGrade.A);
@@ -76,7 +74,6 @@ public class StudentTest {
         checkLetter(0, LetterGrade.F);
     }
 
-    // ---- helpers ----
 
     private static void checkLetter(double score, LetterGrade expected) {
         check("score " + score + " maps to " + expected, expected, LetterGrade.fromScore(score));

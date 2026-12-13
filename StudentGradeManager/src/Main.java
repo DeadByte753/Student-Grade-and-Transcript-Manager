@@ -15,7 +15,7 @@ public class Main {
     private static final String DEFAULT_FILE = "students.csv";
     private static final String SEP = ",";        // separates id, name and grades in a line
     private static final String GRADE_SEP = ";";  // separates grades in the grades field
-    private static final String PART_SEP = ":";   // separates course, units and score in one grade
+    private static final String PART_SEP = ":";   // separates cours    e, units and score in one grade
 
     private final Map<String, Student> students = new LinkedHashMap<>();
     private final Scanner in = new Scanner(System.in);
@@ -101,10 +101,6 @@ public class Main {
         loadFromFile(path);
     }
 
-    /**
-     * Parses the grades field "course:units:score;course:units:score".
-     * Returns null if any grade is malformed (missing part, units below 1, or score out of range).
-     */
     private static List<Grade> parseGrades(String field) {
         List<Grade> grades = new ArrayList<>();
         for (String entry : field.split(GRADE_SEP, -1)) {
@@ -122,14 +118,17 @@ public class Main {
         return grades;
     }
 
-    /** Writes one line per student: id,name[,course:units:score;course:units:score...] */
     public void saveToFile(String path) {
         try (BufferedWriter w = Files.newBufferedWriter(Paths.get(path), StandardCharsets.UTF_8)) {
+
             for (Student s : students.values()) {
+
                 StringBuilder line = new StringBuilder(s.getId()).append(SEP).append(s.getName());
                 if (!s.getGrades().isEmpty()) {
+
                     List<String> entries = new ArrayList<>();
                     for (Grade g : s.getGrades()) {
+                        
                         entries.add(g.getCourse() + PART_SEP + g.getUnits() + PART_SEP + g.getScore());
                     }
                     line.append(SEP).append(String.join(GRADE_SEP, entries));
