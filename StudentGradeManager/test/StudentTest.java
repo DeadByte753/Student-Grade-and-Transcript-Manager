@@ -1,7 +1,7 @@
 /**
  * Plain-Java checks for GPA calculation, grade range validation and letter grade
- * boundaries. Run with the src folder on the classpath (see README or the commands
- * used in the session). Exits with status 1 if any check fails.
+ * boundaries. Run with the src folder on the classpath (see README). Exits with
+ * status 1 if any check fails.
  */
 public class StudentTest {
     private static int failures = 0;
@@ -23,30 +23,31 @@ public class StudentTest {
     // ---- GPA calculation ----
 
     private static void testGpaWithNoGrades() {
-        check("GPA is 0 with no grades", 0.0, new Student("1", "A").calculateGPA());
+        check("GPA is 0 with no grades", 0.0, new Student("1", "A", Program.BSIT).calculateGPA());
     }
 
     private static void testGpaWeightsByUnits() {
         // (3 units * 90 + 2 units * 80) / 5 units = 86
-        Student s = new Student("1", "A");
-        s.addGrade(new Grade("Math", 3, 90));
-        s.addGrade(new Grade("History", 2, 80));
+        Student s = new Student("1", "A", Program.BSIT);
+        s.addGrade(new Grade("Math", 3, 90, Semester.FIRST_SEMESTER));
+        s.addGrade(new Grade("History", 2, 80, Semester.FIRST_SEMESTER));
         check("GPA weights each grade by its units", 86.0, s.calculateGPA());
     }
 
     private static void testGpaSingleGrade() {
-        Student s = new Student("1", "A");
-        s.addGrade(new Grade("Math", 4, 75.5));
+        Student s = new Student("1", "A", Program.BSIT);
+        s.addGrade(new Grade("Math", 4, 75.5, Semester.FIRST_SEMESTER));
         check("GPA of a single grade is that grade", 75.5, s.calculateGPA());
     }
 
     private static void testCalculateGpaMatchesWeightedAverage() {
-        Student s = new Student("1", "A");
-        s.addGrade(new Grade("Math", 3, 91));
-        s.addGrade(new Grade("Sci", 1, 64));
+        Student s = new Student("1", "A", Program.BSIT);
+        s.addGrade(new Grade("Math", 3, 91, Semester.FIRST_SEMESTER));
+        s.addGrade(new Grade("Sci", 1, 64, Semester.SECOND_SEMESTER));
         check("calculateGPA equals getWeightedAverage", s.getWeightedAverage(), s.calculateGPA());
     }
 
+    // ---- Grade range validation ----
 
     private static void testScoreRangeAccepted() {
         checkTrue("0 is a valid score", Grade.isValidScore(0));
@@ -60,6 +61,7 @@ public class StudentTest {
         checkTrue("NaN is rejected", !Grade.isValidScore(Double.NaN));
     }
 
+    // ---- Letter grade boundaries ----
 
     private static void testLetterGradeBoundaries() {
         checkLetter(100, LetterGrade.A);
@@ -74,6 +76,7 @@ public class StudentTest {
         checkLetter(0, LetterGrade.F);
     }
 
+    // ---- Helpers ----
 
     private static void checkLetter(double score, LetterGrade expected) {
         check("score " + score + " maps to " + expected, expected, LetterGrade.fromScore(score));

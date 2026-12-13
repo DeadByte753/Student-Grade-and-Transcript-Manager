@@ -14,9 +14,9 @@ import java.util.Map;
 import java.util.Scanner;
 
 public class Main {
-    private static final String SEP = ",";        // separates id, name and grades in a line
+    private static final String SEP = ",";        // separates id, name, program and grades in a line
     private static final String GRADE_SEP = ";";  // separates grades in the grades field
-    private static final String PART_SEP = ":";   // separates cours    e, units and score in one grade
+    private static final String PART_SEP = ":";   // separates course, units, score and semester in one grade
 
     private final Map<String, Student> students = new LinkedHashMap<>();
     private final Scanner in = new Scanner(System.in);
@@ -56,7 +56,7 @@ public class Main {
         System.out.println("5. Load");
         System.out.println("6. Exit");
     }
-    
+
     private void addStudent() {
         String id = promptId("Student ID: ");
         if (id == null) return;
@@ -66,8 +66,10 @@ public class Main {
         }
         String name = promptText("Student name: ");
         if (name == null) return;
-        students.put(id, new Student(id, name));
-        System.out.println("Added " + name + " (" + id + ").");
+        Program program = promptChoice("Program", Program.values());
+        if (program == null) return;
+        students.put(id, new Student(id, name, program));
+        System.out.println("Added " + name + " (" + id + ", " + program + ").");
     }
 
     private void addGrade() {
@@ -79,8 +81,10 @@ public class Main {
         if (units == null) return;
         Double score = promptDouble("Grade (0-100): ", Grade.MIN_SCORE, Grade.MAX_SCORE);
         if (score == null) return;
-        s.addGrade(new Grade(course, units, score));
-        System.out.println("Added " + course + " for " + s.getName() + ".");
+        Semester semester = promptChoice("Semester", Semester.values());
+        if (semester == null) return;
+        s.addGrade(new Grade(course, units, score, semester));
+        System.out.println("Added " + course + " (" + semester + ") for " + s.getName() + ".");
     }
 
     private void showTranscript() {
@@ -103,16 +107,18 @@ public class Main {
         loadFromFile(path);
     }
 
+    /** Parses course:units:score:SEMESTER entries. Returns null if any entry is invalid. */
     private static List<Grade> parseGrades(String field) {
         List<Grade> grades = new ArrayList<>();
         for (String entry : field.split(GRADE_SEP, -1)) {
             String[] parts = entry.split(PART_SEP, -1);
-            if (parts.length != 3 || parts[0].trim().isEmpty()) return null;
+            if (parts.length != 4 || parts[0].trim().isEmpty()) return null;
             try {
                 int units = Integer.parseInt(parts[1].trim());
                 double score = Double.parseDouble(parts[2].trim());
-                if (units < 1 || !Grade.isValidScore(score)) return null;
-                grades.add(new Grade(parts[0].trim(), units, score));
+                Semester semester = findByName(Semester.values(), parts[3].trim());
+                if (units < 1 || !Grade.isValidScore(score) || semester == null) return null;
+                grades.add(new Grade(parts[0].trim(), units, score, semester));
             } catch (NumberFormatException e) {
                 return null;
             }
@@ -125,13 +131,15 @@ public class Main {
 
             for (Student s : students.values()) {
 
-                StringBuilder line = new StringBuilder(s.getId()).append(SEP).append(s.getName());
+                StringBuilder line = new StringBuilder(s.getId())
+                        .append(SEP).append(s.getName())
+                        .append(SEP).append(s.getProgram().name());
                 if (!s.getGrades().isEmpty()) {
 
                     List<String> entries = new ArrayList<>();
                     for (Grade g : s.getGrades()) {
-                        
-                        entries.add(g.getCourse() + PART_SEP + g.getUnits() + PART_SEP + g.getScore());
+                        entries.add(g.getCourse() + PART_SEP + g.getUnits() + PART_SEP
+                                + g.getScore() + PART_SEP + g.getSemester().name());
                     }
                     line.append(SEP).append(String.join(GRADE_SEP, entries));
                 }
@@ -144,7 +152,6 @@ public class Main {
         }
     }
 
-    
     public void loadFromFile(String path) {
         Path file = Paths.get(path);
         if (!Files.exists(file)) {
@@ -159,9 +166,14 @@ public class Main {
                 lineNo++;
                 if (line.trim().isEmpty()) continue;
                 String[] p = line.split(SEP, -1);
+                if (p.length < 3 || p.length > 4) {
+                    System.out.println("Skipping malformed line " + lineNo + ": " + line);
+                    continue;
+                }
                 String id = p[0].trim();
-                String name = p.length >= 2 ? p[1].trim() : "";
-                if (!isValidId(id) || name.isEmpty() || p.length > 3) {
+                String name = p[1].trim();
+                Program program = findByName(Program.values(), p[2].trim());
+                if (!isValidId(id) || name.isEmpty() || program == null) {
                     System.out.println("Skipping malformed line " + lineNo + ": " + line);
                     continue;
                 }
@@ -169,12 +181,12 @@ public class Main {
                     System.out.println("Skipping line " + lineNo + ": duplicate ID " + id + ".");
                     continue;
                 }
-                List<Grade> grades = p.length == 3 ? parseGrades(p[2]) : new ArrayList<>();
+                List<Grade> grades = p.length == 4 ? parseGrades(p[3]) : new ArrayList<>();
                 if (grades == null) {
                     System.out.println("Skipping malformed line " + lineNo + ": " + line);
                     continue;
                 }
-                Student s = new Student(id, name);
+                Student s = new Student(id, name, program);
                 for (Grade g : grades) {
                     s.addGrade(g);
                 }
@@ -189,7 +201,6 @@ public class Main {
         System.out.println("Loaded " + students.size() + " student(s) from " + path + ".");
     }
 
-   
     /** Asks for a file path. Enter uses defaultName; with no default, an empty answer is asked again. */
     private String promptPath(String defaultName) {
         while (true) {
@@ -244,6 +255,24 @@ public class Main {
 
     private static boolean isValidId(String id) {
         return id.matches("[0-9]+");
+    }
+
+    /** Shows the numbered options and asks until one is picked. Returns null if input ends. */
+    private <T> T promptChoice(String title, T[] options) {
+        System.out.println(title + ":");
+        for (int i = 0; i < options.length; i++) {
+            System.out.println("  " + (i + 1) + ". " + options[i]);
+        }
+        Integer n = promptInt("Choose 1-" + options.length + ": ", 1, options.length);
+        return n == null ? null : options[n - 1];
+    }
+
+    /** Returns the enum constant whose name matches text, or null if none does. */
+    private static <T extends Enum<T>> T findByName(T[] values, String text) {
+        for (T v : values) {
+            if (v.name().equals(text)) return v;
+        }
+        return null;
     }
 
     private Integer promptInt(String label, int min, int max) {

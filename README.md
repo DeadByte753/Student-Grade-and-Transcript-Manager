@@ -13,14 +13,15 @@ All source files are in `StudentGradeManager/src` (default package).
 | Class | Responsibility |
 | --- | --- |
 | `Person` | Abstract base for people in the system. Holds the shared `id` and `name` and declares `getRole()`. |
-| `Student` | A `Person` who has grades. Adds grades, computes the unit-weighted average, and produces a `Transcript`. |
+| `Student` | A `Person` who has a program (`BSIS`, `BSCS` or `BSIT`) and grades. Adds grades, computes the unit-weighted average, and produces a `Transcript`. |
 | `Student.Transcript` | Non-static inner class. Prints every grade of its enclosing student, the letter grade for each, and the GPA. |
 | `Instructor` | A `Person` who teaches. Currently only provides its role. |
 | `Gradable` | Interface for anything that can report a GPA (`calculateGPA()`). Implemented by `Student`. |
-| `Grade` | One course grade: course name, units and score (0–100). Provides the valid score range and `isValidScore`. |
+| `Grade` | One course grade: course name, units, score (0–100) and semester. Provides the valid score range and `isValidScore`. |
 | `LetterGrade` | Enum `A`–`F`. `fromScore` maps a numeric score to its letter (90/80/70/60 cutoffs). |
+| `Program` | Enum of the programs a student can belong to: `BSIS`, `BSCS`, `BSIT`. |
+| `Semester` | Enum of the semesters a grade can belong to: `1st Semester`, `2nd Semester`, `Summer`. |
 | `Main` | Console menu. Handles input prompts, the students map, and saving and loading the file. |
-| `Program` | Currently empty. Not used by the application. |
 
 Test class: `StudentGradeManager/test/StudentTest.java` checks GPA calculation,
 grade range validation and letter grade boundaries.
@@ -118,12 +119,15 @@ the file name you want to load.
 The file format is one line per student:
 
 ```
-id,name,course:units:score;course:units:score
+id,name,PROGRAM,course:units:score:SEMESTER;course:units:score:SEMESTER
 ```
 
-For example `2024001,Juan,Math:3:85.0;Sci:3:90.0`. A student with no grades is
-written as `id,name` only. Names and course names cannot contain a comma, a
-semicolon or a colon.
+For example `2024001,Juan,BSIT,Math:3:85.0:FIRST_SEMESTER;Sci:3:90.0:SUMMER`. A
+student with no grades is written as `id,name,PROGRAM` only. The program must be
+`BSIS`, `BSCS` or `BSIT`, and the semester must be `FIRST_SEMESTER`,
+`SECOND_SEMESTER` or `SUMMER`. Names and course names cannot contain a comma, a
+semicolon or a colon. Files saved before the program and semester were added
+cannot be loaded; those lines are skipped with a message.
 
 ## How to run the tests
 

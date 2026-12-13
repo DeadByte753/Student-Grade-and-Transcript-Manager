@@ -5,11 +5,13 @@ public class Grade {
     private final String course;
     private final int units;
     private final double score;
+    private final Semester semester;
 
-    public Grade(String course, int units, double score) {
+    public Grade(String course, int units, double score, Semester semester) {
         this.course = course;
         this.units = units;
         this.score = score;
+        this.semester = semester;
     }
 
     public static boolean isValidScore(double score) {
@@ -19,4 +21,5 @@ public class Grade {
     public String getCourse() { return course; }
     public int getUnits() { return units; }
     public double getScore() { return score; }
+    public Semester getSemester() { return semester; }
 }
