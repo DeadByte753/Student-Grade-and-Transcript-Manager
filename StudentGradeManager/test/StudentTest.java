@@ -1,8 +1,3 @@
-/**
- * Plain-Java checks for GPA calculation, grade range validation and letter grade
- * boundaries. Run with the src folder on the classpath (see README). Exits with
- * status 1 if any check fails.
- */
 public class StudentTest {
     private static int failures = 0;
     private static int checks = 0;
@@ -20,7 +15,7 @@ public class StudentTest {
         if (failures > 0) System.exit(1);
     }
 
-    // ---- GPA calculation ----
+
 
     private static void testGpaWithNoGrades() {
         check("GPA is 0 with no grades", 0.0, new Student("1", "A", Program.BSIT).calculateGPA());
@@ -61,7 +56,7 @@ public class StudentTest {
         checkTrue("NaN is rejected", !Grade.isValidScore(Double.NaN));
     }
 
-    // ---- Letter grade boundaries ----
+
 
     private static void testLetterGradeBoundaries() {
         checkLetter(100, LetterGrade.A);
@@ -76,7 +71,6 @@ public class StudentTest {
         checkLetter(0, LetterGrade.F);
     }
 
-    // ---- Helpers ----
 
     private static void checkLetter(double score, LetterGrade expected) {
         check("score " + score + " maps to " + expected, expected, LetterGrade.fromScore(score));

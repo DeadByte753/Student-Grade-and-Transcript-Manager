@@ -40,7 +40,7 @@ public class Student extends Person implements Gradable {
             System.out.println("Transcript for " + Student.this + " - " + program);
             if (grades.isEmpty()) {
                 System.out.println("No grades recorded yet.");
-                return;
+                return; 
             }
             System.out.printf("%-20s %5s %7s %6s %-15s%n", "Course", "Units", "Grade", "Letter", "Semester");
             for (Grade g : Student.this.grades) {
