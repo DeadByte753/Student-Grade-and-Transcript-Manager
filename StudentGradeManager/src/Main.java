@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
-/** Console menu for managing students, grades and transcripts. */
 public class Main {
     private static final String DEFAULT_FILE = "students.csv";
     private static final String SEP = ",";
@@ -31,7 +30,7 @@ public class Main {
             printMenu();
             String choice = prompt("Choose an option: ");
             if (choice == null) {
-                break; // input closed
+                break;
             }
             switch (choice) {
                 case "1": addStudent(); break;
@@ -102,7 +101,6 @@ public class Main {
         loadFromFile(path);
     }
 
-    /** Parses the score fields (index 2 onward). Returns null if any is not a number from 0 to 100. */
     private static List<Double> parseScores(String[] fields) {
         List<Double> scores = new ArrayList<>();
         for (int i = 2; i < fields.length; i++) {
@@ -117,7 +115,6 @@ public class Main {
         return scores;
     }
 
-    /** Writes one comma-separated line per student: id,name,score,score,... */
     public void saveToFile(String path) {
         try (BufferedWriter w = Files.newBufferedWriter(Paths.get(path), StandardCharsets.UTF_8)) {
             for (Student s : students.values()) {
@@ -134,12 +131,7 @@ public class Main {
         }
     }
 
-    /**
-     * Rebuilds the student list from a file written by saveToFile: id,name,score,score,...
-     * Malformed lines are skipped with a message. A missing file leaves the list unchanged.
-     * The format stores only scores, so each loaded grade gets a placeholder course name
-     * and 1 unit.
-     */
+    
     public void loadFromFile(String path) {
         Path file = Paths.get(path);
         if (!Files.exists(file)) {
@@ -184,9 +176,7 @@ public class Main {
         System.out.println("Loaded " + students.size() + " student(s) from " + path + ".");
     }
 
-    // ---- input helpers ----
-
-    /** Asks for a file path, defaulting to students.csv when left blank. */
+   
     private String promptPath() {
         String v = prompt("File path (Enter for " + DEFAULT_FILE + "): ");
         if (v == null) return null;
@@ -205,13 +195,11 @@ public class Main {
         return s;
     }
 
-    /** Reads a trimmed line, or null if input has ended. */
     private String prompt(String label) {
         System.out.print(label);
         return in.hasNextLine() ? in.nextLine().trim() : null;
     }
 
-    /** Reads non-empty text without the save-file separator. */
     private String promptText(String label) {
         while (true) {
             String v = prompt(label);
