@@ -37,7 +37,7 @@ public class Student extends Person implements Gradable {
 
     public class Transcript {
         public void print() {
-            System.out.println("Transcript for " + getName() + " (" + getId() + ") - " + program);
+            System.out.println("Transcript for " + Student.this + " - " + program);
             if (grades.isEmpty()) {
                 System.out.println("No grades recorded yet.");
                 return;
