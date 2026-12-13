@@ -56,9 +56,9 @@ public class Main {
         System.out.println("5. Load");
         System.out.println("6. Exit");
     }
-
+    
     private void addStudent() {
-        String id = promptText("Student ID: ");
+        String id = promptId("Student ID: ");
         if (id == null) return;
         if (students.containsKey(id)) {
             System.out.println("A student with ID " + id + " already exists.");
@@ -161,7 +161,7 @@ public class Main {
                 String[] p = line.split(SEP, -1);
                 String id = p[0].trim();
                 String name = p.length >= 2 ? p[1].trim() : "";
-                if (id.isEmpty() || name.isEmpty() || p.length > 3) {
+                if (!isValidId(id) || name.isEmpty() || p.length > 3) {
                     System.out.println("Skipping malformed line " + lineNo + ": " + line);
                     continue;
                 }
@@ -209,7 +209,7 @@ public class Main {
             System.out.println("No students yet. Add a student first.");
             return null;
         }
-        String id = promptText("Student ID: ");
+        String id = promptId("Student ID: ");
         if (id == null) return null;
         Student s = students.get(id);
         if (s == null) System.out.println("No student with ID " + id + ".");
@@ -230,6 +230,20 @@ public class Main {
                 System.out.println("Value cannot contain ',', ';' or ':'.");
             else return v;
         }
+    }
+
+    /** Asks until the answer is a valid ID (digits only). */
+    private String promptId(String label) {
+        while (true) {
+            String v = promptText(label);
+            if (v == null) return null;
+            if (isValidId(v)) return v;
+            System.out.println("Student ID must contain numbers only (e.g. 2024001).");
+        }
+    }
+
+    private static boolean isValidId(String id) {
+        return id.matches("[0-9]+");
     }
 
     private Integer promptInt(String label, int min, int max) {
