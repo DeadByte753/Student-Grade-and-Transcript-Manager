@@ -4,5 +4,7 @@ public class Instructor extends Person {
     }
 
     @Override
-    public String getRole() { return "Instructor"; }
+    public String getRole(){ 
+        return "Instructor";
+     }
 }
