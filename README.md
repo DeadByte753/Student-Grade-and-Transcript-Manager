@@ -113,9 +113,15 @@ The menu options are: 1 Add Student, 2 Add Grade, 3 Show Transcript, 4 Save,
 5 Load, 6 Exit. Save and Load ask for a file path; pressing Enter uses
 `students.csv` in the folder you run the program from.
 
-The file format is one line per student: `id,name,score,score,...`. Only
-scores are stored, so grades loaded from a file have the placeholder course name
-"Unnamed course" and 1 unit.
+The file format is one line per student:
+
+```
+id,name,course:units:score;course:units:score
+```
+
+For example `2024001,Juan,Math:3:85.0;Sci:3:90.0`. A student with no grades is
+written as `id,name` only. Names and course names cannot contain a comma, a
+semicolon or a colon.
 
 ## How to run the tests
 

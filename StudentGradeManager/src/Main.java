@@ -13,9 +13,9 @@ import java.util.Scanner;
 
 public class Main {
     private static final String DEFAULT_FILE = "students.csv";
-    private static final String SEP = ",";
-    private static final String UNNAMED_COURSE = "Unnamed course";
-    private static final int DEFAULT_UNITS = 1;
+    private static final String SEP = ",";        // separates id, name and grades in a line
+    private static final String GRADE_SEP = ";";  // separates grades in the grades field
+    private static final String PART_SEP = ":";   // separates course, units and score in one grade
 
     private final Map<String, Student> students = new LinkedHashMap<>();
     private final Scanner in = new Scanner(System.in);
@@ -101,26 +101,38 @@ public class Main {
         loadFromFile(path);
     }
 
-    private static List<Double> parseScores(String[] fields) {
-        List<Double> scores = new ArrayList<>();
-        for (int i = 2; i < fields.length; i++) {
+    /**
+     * Parses the grades field "course:units:score;course:units:score".
+     * Returns null if any grade is malformed (missing part, units below 1, or score out of range).
+     */
+    private static List<Grade> parseGrades(String field) {
+        List<Grade> grades = new ArrayList<>();
+        for (String entry : field.split(GRADE_SEP, -1)) {
+            String[] parts = entry.split(PART_SEP, -1);
+            if (parts.length != 3 || parts[0].trim().isEmpty()) return null;
             try {
-                double score = Double.parseDouble(fields[i].trim());
-                if (!Grade.isValidScore(score)) return null;
-                scores.add(score);
+                int units = Integer.parseInt(parts[1].trim());
+                double score = Double.parseDouble(parts[2].trim());
+                if (units < 1 || !Grade.isValidScore(score)) return null;
+                grades.add(new Grade(parts[0].trim(), units, score));
             } catch (NumberFormatException e) {
                 return null;
             }
         }
-        return scores;
+        return grades;
     }
 
+    /** Writes one line per student: id,name[,course:units:score;course:units:score...] */
     public void saveToFile(String path) {
         try (BufferedWriter w = Files.newBufferedWriter(Paths.get(path), StandardCharsets.UTF_8)) {
             for (Student s : students.values()) {
-                StringBuilder line = new StringBuilder(s.getId()).append(',').append(s.getName());
-                for (Grade g : s.getGrades()) {
-                    line.append(',').append(g.getScore());
+                StringBuilder line = new StringBuilder(s.getId()).append(SEP).append(s.getName());
+                if (!s.getGrades().isEmpty()) {
+                    List<String> entries = new ArrayList<>();
+                    for (Grade g : s.getGrades()) {
+                        entries.add(g.getCourse() + PART_SEP + g.getUnits() + PART_SEP + g.getScore());
+                    }
+                    line.append(SEP).append(String.join(GRADE_SEP, entries));
                 }
                 w.write(line.toString());
                 w.newLine();
@@ -145,10 +157,10 @@ public class Main {
             while ((line = r.readLine()) != null) {
                 lineNo++;
                 if (line.trim().isEmpty()) continue;
-                String[] p = line.split(",", -1);
+                String[] p = line.split(SEP, -1);
                 String id = p[0].trim();
                 String name = p.length >= 2 ? p[1].trim() : "";
-                if (id.isEmpty() || name.isEmpty()) {
+                if (id.isEmpty() || name.isEmpty() || p.length > 3) {
                     System.out.println("Skipping malformed line " + lineNo + ": " + line);
                     continue;
                 }
@@ -156,14 +168,14 @@ public class Main {
                     System.out.println("Skipping line " + lineNo + ": duplicate ID " + id + ".");
                     continue;
                 }
-                List<Double> scores = parseScores(p);
-                if (scores == null) {
+                List<Grade> grades = p.length == 3 ? parseGrades(p[2]) : new ArrayList<>();
+                if (grades == null) {
                     System.out.println("Skipping malformed line " + lineNo + ": " + line);
                     continue;
                 }
                 Student s = new Student(id, name);
-                for (double score : scores) {
-                    s.addGrade(new Grade(UNNAMED_COURSE, DEFAULT_UNITS, score));
+                for (Grade g : grades) {
+                    s.addGrade(g);
                 }
                 loaded.put(id, s);
             }
@@ -205,7 +217,8 @@ public class Main {
             String v = prompt(label);
             if (v == null) return null;
             if (v.isEmpty()) System.out.println("Value cannot be empty.");
-            else if (v.contains(SEP)) System.out.println("Value cannot contain '" + SEP + "'.");
+            else if (v.matches(".*[" + SEP + GRADE_SEP + PART_SEP + "].*"))
+                System.out.println("Value cannot contain ',', ';' or ':'.");
             else return v;
         }
     }
