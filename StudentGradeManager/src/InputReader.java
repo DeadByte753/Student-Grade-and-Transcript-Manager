@@ -1,6 +1,5 @@
 import java.util.Scanner;
 
-/** Reads and validates typed input from the console. */
 final class InputReader {
     private final Scanner in = new Scanner(System.in);
 
@@ -9,7 +8,6 @@ final class InputReader {
         return in.hasNextLine() ? in.nextLine().trim() : null;
     }
 
-    /** Asks for a file path. Enter uses defaultName; with no default, an empty answer is asked again. */
     String promptPath(String defaultName) {
         while (true) {
             String label = defaultName == null

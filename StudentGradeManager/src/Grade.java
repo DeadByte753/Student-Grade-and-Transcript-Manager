@@ -18,8 +18,16 @@ public class Grade {
         return score >= MIN_SCORE && score <= MAX_SCORE;
     }
 
-    public String getCourse() { return course; }
-    public int getUnits() { return units; }
-    public double getScore() { return score; }
-    public Semester getSemester() { return semester; }
+    public String getCourse() {
+         return course;
+         }
+    public int getUnits(){
+         return units; 
+        }
+    public double getScore(){
+         return score;
+         }
+    public Semester getSemester(){
+         return semester;
+         }
 }

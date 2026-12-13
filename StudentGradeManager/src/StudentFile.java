@@ -10,7 +10,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Saves and loads students as CSV: id,name,program[,course:units:score:semester;...] */
 final class StudentFile {
     static final String SEP = ",";
     static final String GRADE_SEP = ";";
@@ -41,7 +40,6 @@ final class StudentFile {
         }
     }
 
-    /** Returns the loaded students, or null if the file is missing or cannot be read. */
     static Map<String, Student> load(String path) {
         Path file = Paths.get(path);
         if (!Files.exists(file)) {
