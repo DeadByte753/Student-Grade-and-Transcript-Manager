@@ -5,6 +5,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -12,7 +14,6 @@ import java.util.Map;
 import java.util.Scanner;
 
 public class Main {
-    private static final String DEFAULT_FILE = "students.csv";
     private static final String SEP = ",";        // separates id, name and grades in a line
     private static final String GRADE_SEP = ";";  // separates grades in the grades field
     private static final String PART_SEP = ":";   // separates cours    e, units and score in one grade
@@ -90,13 +91,14 @@ public class Main {
     }
 
     private void saveToChosenFile() {
-        String path = promptPath();
+        String path = promptPath("students-" + LocalDateTime.now()
+                .format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HHmmss")) + ".csv");
         if (path == null) return;
         saveToFile(path);
     }
 
     private void loadFromChosenFile() {
-        String path = promptPath();
+        String path = promptPath(null);
         if (path == null) return;
         loadFromFile(path);
     }
@@ -188,10 +190,18 @@ public class Main {
     }
 
    
-    private String promptPath() {
-        String v = prompt("File path (Enter for " + DEFAULT_FILE + "): ");
-        if (v == null) return null;
-        return v.isEmpty() ? DEFAULT_FILE : v;
+    /** Asks for a file path. Enter uses defaultName; with no default, an empty answer is asked again. */
+    private String promptPath(String defaultName) {
+        while (true) {
+            String label = defaultName == null
+                    ? "File path to load: "
+                    : "File path (Enter for " + defaultName + "): ";
+            String v = prompt(label);
+            if (v == null) return null;
+            if (!v.isEmpty()) return v;
+            if (defaultName != null) return defaultName;
+            System.out.println("Enter the file path to load.");
+        }
     }
 
     private Student findStudent() {

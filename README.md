@@ -111,7 +111,9 @@ java -cp out Main
 
 The menu options are: 1 Add Student, 2 Add Grade, 3 Show Transcript, 4 Save,
 5 Load, 6 Exit. Save and Load ask for a file path; pressing Enter uses
-`students.csv` in the folder you run the program from.
+`students-YYYY-MM-DD_HHMMSS.csv` in the folder you run the program from, for
+example `students-2026-12-13_123600.csv`. Loading always asks for a path, so type
+the file name you want to load.
 
 The file format is one line per student:
 
